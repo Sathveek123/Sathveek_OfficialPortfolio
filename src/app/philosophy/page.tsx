@@ -1,9 +1,9 @@
-import Link from "next/link";
+import { Band, Closing, Rows } from "@/components/kit";
 import { PageShell } from "@/components/PageShell";
-import { Card } from "@/components/ui/Card";
 
 export const metadata = {
-  title: "Technical Philosophy",
+  title: "Technical philosophy",
+  description: "Twelve principles behind how Sathveek Nalla designs, builds and maintains production software.",
 };
 
 const principles = [
@@ -60,61 +60,25 @@ const principles = [
 export default function PhilosophyPage() {
   return (
     <PageShell
-      title="Technical Philosophy"
-      subtitle="A systems-first manifesto: how I design, build, and think about production software." 
+      title="Systems over shortcuts"
+      subtitle="How I design, build and think about production software: clarity over cleverness, architecture over chaos, and performance that’s measured, not guessed."
       crumbs={[{ label: "Home", href: "/" }, { label: "Philosophy" }]}
+      form="stack"
     >
-      <div className="grid gap-6">
-        <Card variant="gradient" glow className="p-8">
-          <p className="text-sm font-semibold tracking-tight text-white">Systems over shortcuts</p>
-          <p className="mt-3 max-w-3xl text-sm text-white/80 leading-7">
-            This page is the baseline for how I work: clarity over cleverness, architecture over chaos, and
-            performance that’s measured — not guessed.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/work-with-me"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-black"
-            >
-              Work with me
-            </Link>
-            <Link
-              href="/projects"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-semibold text-white"
-            >
-              View case studies
-            </Link>
-          </div>
-        </Card>
-
-        <div className="grid gap-6 md:grid-cols-2">
-          {principles.map((p) => (
-            <Card key={p.title} variant="glass" className="p-8">
-              <p className="text-sm font-semibold tracking-tight">{p.title}</p>
-              <p className="mt-3 text-sm text-[var(--muted)] leading-7">{p.body}</p>
-            </Card>
-          ))}
-        </div>
-
-        <Card variant="outline" className="p-8">
-          <p className="text-sm font-semibold tracking-tight">Next step</p>
-          <p className="mt-3 max-w-3xl text-sm text-[var(--muted)] leading-7">
-            If this philosophy matches how you want your product engineered, start with a strategy call.
-            We’ll clarify constraints, map a system plan, and decide the right engagement model.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/book"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(124,58,237,0.25)] transition-transform duration-200 hover:translate-y-[-1px]"
-            >
-              Book strategy call
-            </Link>
-            <Link href="/work-with-me" className="inline-flex h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card)] px-5 text-sm font-semibold">
-              Engagement models
-            </Link>
-          </div>
-        </Card>
-      </div>
+      <Band title="How I design" lead="Decisions that come before the first line of code.">
+        <Rows items={principles.slice(0, 4)} />
+      </Band>
+      <Band title="How I build" lead="Habits that keep a codebase safe to change." alt>
+        <Rows items={principles.slice(4, 8)} />
+      </Band>
+      <Band title="How it lasts" lead="What makes a system better in a year, not worse.">
+        <Rows items={principles.slice(8)} />
+      </Band>
+      <Closing
+        title="Sound like your kind of engineering?"
+        body="Start with a strategy call. We’ll clarify constraints, map a system plan and decide the right engagement."
+        actions={[{ label: "Book a strategy call", href: "/book" }, { label: "Engagement models", href: "/work-with-me" }]}
+      />
     </PageShell>
   );
 }

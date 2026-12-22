@@ -1,43 +1,48 @@
+import { Band, Checks, Closing } from "@/components/kit";
 import { PageShell } from "@/components/PageShell";
 
-export const metadata = {
-  title: "Now",
-};
+export const metadata = { title: "Now", description: "What Sathveek Nalla is focused on, building and reading." };
 
 export default function NowPage() {
   return (
     <PageShell
-      title="What I’m Working On Now"
-      subtitle="Founder energy — current focus, active projects, and experiments."
-      crumbs={[
-        { label: "Home", href: "/" },
-        { label: "Now" },
-      ]}
+      title="What I’m working on now"
+      subtitle="Current focus, active projects and what’s on my reading list. Last updated 16 February 2026."
+      crumbs={[{ label: "Home", href: "/" }, { label: "Now" }]}
+      form="text:NOW"
     >
-      <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-7 shadow-[var(--shadow-sm)]">
-        <p className="text-sm text-[var(--muted)]">Last updated: February 16, 2026</p>
-
-        <h2 className="mt-6 text-lg font-semibold tracking-tight">Current Focus</h2>
-        <ul className="mt-3 grid gap-2 text-sm text-[var(--muted)]">
-          <li>Building advanced RAG systems with vector databases</li>
-          <li>Researching reinforcement learning for trading strategies</li>
-          <li>Scaling automation frameworks for enterprise clients</li>
-        </ul>
-
-        <h2 className="mt-8 text-lg font-semibold tracking-tight">Active Projects</h2>
-        <ul className="mt-3 grid gap-2 text-sm text-[var(--muted)]">
-          <li>AI-powered document analysis system for legal tech</li>
-          <li>Real-time performance monitoring dashboard (React + WebSocket)</li>
-          <li>Procedural generation engine for strategy game simulations</li>
-        </ul>
-
-        <h2 className="mt-8 text-lg font-semibold tracking-tight">Reading</h2>
-        <ul className="mt-3 grid gap-2 text-sm text-[var(--muted)]">
-          <li>Designing Data-Intensive Applications — Martin Kleppmann</li>
-          <li>Research papers on multi-agent systems</li>
-          <li>Trading psychology + risk literature</li>
-        </ul>
-      </div>
+      <Band title="Focus">
+        <Checks
+          items={[
+            "Building advanced RAG systems with vector databases",
+            "Researching reinforcement learning for trading strategies",
+            "Scaling automation frameworks for enterprise clients",
+          ]}
+        />
+      </Band>
+      <Band title="Active projects" alt>
+        <Checks
+          items={[
+            "AI-powered document analysis system for legal tech",
+            "Real-time performance monitoring dashboard (React and WebSocket)",
+            "Procedural generation engine for strategy game simulations",
+          ]}
+        />
+      </Band>
+      <Band title="Reading">
+        <Checks
+          items={[
+            "Designing Data-Intensive Applications, Martin Kleppmann",
+            "Research papers on multi-agent systems",
+            "Trading psychology and risk literature",
+          ]}
+        />
+      </Band>
+      <Closing
+        title="Working on something similar?"
+        body="I’m always up for comparing notes."
+        actions={[{ label: "Say hello", href: "/contact" }, { label: "Latest news", href: "/news" }]}
+      />
     </PageShell>
   );
 }

@@ -1,50 +1,43 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import { CustomCursor } from "@/components/CustomCursor";
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
+import { BlockField } from "@/components/blocks/BlockField";
 import { Navbar } from "@/components/Navbar";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { seoConfig } from "@/lib/seo";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Sathveek Nalla — AI Systems Architect & Automation Engineer",
-  description:
-    "I design and build intelligent systems that solve real-world complexity — AI rule engines, trading automation, simulation systems, and full-stack dashboards.",
-  icons: {
-    icon: "/images/portrait.png",
-    apple: "/images/portrait.png",
-  },
-  openGraph: {
-    title: "Sathveek Nalla — AI Systems Architect & Automation Engineer",
-    description:
-      "AI systems, automation, trading logic, simulation, and performance-focused full-stack engineering.",
-    type: "website",
-  },
+  metadataBase: new URL(siteUrl),
+  title: { default: seoConfig.defaultTitle, template: seoConfig.titleTemplate },
+  description: seoConfig.description,
+  openGraph: { ...seoConfig.openGraph, title: seoConfig.defaultTitle, description: seoConfig.description },
+  twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#12242d" },
+    { media: "(prefers-color-scheme: light)", color: "#dde7eb" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
-      <body className={`${inter.variable} antialiased bg-[var(--background)] text-[var(--foreground)]`}>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-          themes={["light", "dark"]}
-        >
-          <div className="hidden lg:block">
-            <CustomCursor />
-          </div>
+    <html lang="en" suppressHydrationWarning>
+      <body className={archivo.variable}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+          <a href="#main" className="skip">
+            Skip to content
+          </a>
+          <BlockField />
           <Navbar />
           {children}
         </ThemeProvider>

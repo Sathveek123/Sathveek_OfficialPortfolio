@@ -10,6 +10,13 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-22",
+    type: "design",
+    title: "Full redesign with a live 3D block field",
+    description:
+      "Every page rebuilt around one set of 3D blocks that reassembles for each project and section. Added real project case studies and fixed the guides and comparison pages.",
+  },
+  {
     date: "2026-02-16",
     type: "feature",
     title: "News + Blog + Projects + Services upgrades",

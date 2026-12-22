@@ -1,52 +1,42 @@
-import Link from "next/link";
+import { Band, Closing, Grid, Rows } from "@/components/kit";
 import { PageShell } from "@/components/PageShell";
-import { Card } from "@/components/ui/Card";
 import { resources } from "@/lib/authority";
+import { resourcePages } from "@/lib/resources";
 
 export const metadata = {
   title: "Resources",
+  description: "Free templates, guides and checklists for AI systems, trading bots, React performance and system design.",
 };
 
 export default function ResourcesPage() {
-  const linkByTitle: Record<string, string> = {
-    "AI System Architecture Blueprint": "/resources/ai-architecture-blueprint",
-    "Trading Bot Logic Framework": "/resources/trading-bot-framework",
-    "React Performance Checklist": "/resources/react-performance",
-    "System Design Interview Guide": "/resources/system-design-guide",
-  };
-
   return (
     <PageShell
       title="Resources"
-      subtitle="Free templates, guides, and frameworks I use when designing systems."
-      crumbs={[
-        { label: "Home", href: "/" },
-        { label: "Resources" },
-      ]}
+      subtitle="Free templates, guides and frameworks I use when designing systems."
+      crumbs={[{ label: "Home", href: "/" }, { label: "Resources" }]}
+      form="stack"
     >
-      <div className="grid gap-5 md:grid-cols-2">
-        {resources.map((r) => (
-          <Card key={r.title} variant="glass" className="p-7">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-lg font-semibold tracking-tight">{r.title}</p>
-              <span className="rounded-full border border-[var(--border)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">
-                {r.type.toUpperCase()}
-              </span>
-            </div>
-            <p className="mt-2 text-sm text-[var(--muted)] leading-7">{r.description}</p>
-            {r.link || linkByTitle[r.title] ? (
-              <Link
-                href={r.link || linkByTitle[r.title]}
-                className="mt-5 inline-flex text-sm font-semibold text-[var(--accent)]"
-              >
-                Get it →
-              </Link>
-            ) : (
-              <p className="mt-5 text-sm font-semibold text-[var(--accent)]">Coming soon →</p>
-            )}
-          </Card>
-        ))}
-      </div>
+      <Band title="Available now" lead="Leave your email and I’ll send it over.">
+        <Rows items={Object.values(resourcePages).map((r) => ({ title: r.title, body: r.subtitle, aside: "Free", href: `/resources/${r.slug}` }))} />
+      </Band>
+      <Band title="Read right away" alt>
+        <Rows
+          items={[
+            { title: "How to implement a RAG system", body: "A production-focused checklist for retrieval-first reliability.", aside: "Guide", href: "/guides/how-to-implement-rag-system" },
+            { title: "How to optimize a React app", body: "Measure, isolate, fix the biggest bottleneck, and prevent regressions.", aside: "Guide", href: "/guides/how-to-optimize-react-app" },
+            { title: "LangChain vs LlamaIndex", body: "A practical comparison for production RAG and agent workflows.", aside: "Comparison", href: "/vs/langchain-vs-llamaindex" },
+            { title: "Pinecone vs Weaviate", body: "Vector database trade-offs: operations, cost and retrieval features.", aside: "Comparison", href: "/vs/pinecone-vs-weaviate" },
+          ]}
+        />
+      </Band>
+      <Band title="Coming soon" layout="stack">
+        <Grid cols={2} items={resources.map((r) => ({ title: r.title, body: r.description }))} />
+      </Band>
+      <Closing
+        title="Need something specific?"
+        body="Tell me what would help you, and I’ll point you to the closest thing I have."
+        actions={[{ label: "Send a message", href: "/contact" }]}
+      />
     </PageShell>
   );
 }

@@ -1,41 +1,31 @@
+import { Band, Rows } from "@/components/kit";
 import { PageShell } from "@/components/PageShell";
-import { Card } from "@/components/ui/Card";
 import { changelog } from "@/lib/authority";
+import { formatDate } from "@/lib/date";
 
-export const metadata = {
-  title: "Changelog",
-};
+export const metadata = { title: "Changelog", description: "What changed on this site, and why." };
+
+const labels = { feature: "Feature", fix: "Fix", design: "Design", perf: "Performance" };
 
 export default function ChangelogPage() {
   return (
     <PageShell
       title="Changelog"
-      subtitle="Portfolio improvements shipped in public — what changed and why it matters."
-      crumbs={[
-        { label: "Home", href: "/" },
-        { label: "Changelog" },
-      ]}
+      subtitle="Improvements to this site, shipped in public: what changed and why it matters."
+      crumbs={[{ label: "Home", href: "/" }, { label: "Changelog" }]}
+      form="stairs"
     >
-      <div className="grid gap-4">
-        {changelog
-          .slice()
-          .sort((a, b) => (a.date < b.date ? 1 : -1))
-          .map((e) => (
-            <Card key={`${e.date}-${e.title}`} variant="glass" className="p-7">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-[var(--border)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">
-                  {e.type.toUpperCase()}
-                </span>
-                <span className="text-xs text-[var(--muted)]">{e.date}</span>
-                {e.version ? (
-                  <span className="text-xs text-[var(--muted)]">· v{e.version}</span>
-                ) : null}
-              </div>
-              <p className="mt-3 text-lg font-semibold tracking-tight">{e.title}</p>
-              <p className="mt-2 text-sm text-[var(--muted)] leading-7">{e.description}</p>
-            </Card>
-          ))}
-      </div>
+      <Band title="Every change">
+        <Rows
+          items={[...changelog]
+            .sort((a, b) => (a.date < b.date ? 1 : -1))
+            .map((e) => ({
+              title: e.title,
+              body: e.description,
+              aside: `${labels[e.type]}, ${formatDate(e.date)}${e.version ? `, v${e.version}` : ""}`,
+            }))}
+        />
+      </Band>
     </PageShell>
   );
 }

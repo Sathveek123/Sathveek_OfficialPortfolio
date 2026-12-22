@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { cn } from "@/lib/cn";
 
 export type TocItem = {
   id: string;
@@ -42,27 +40,13 @@ export function TableOfContents({ items }: { items: TocItem[] }) {
   if (!items.length) return null;
 
   return (
-    <aside className="sticky top-28 hidden h-[calc(100vh-140px)] overflow-auto pr-2 lg:block">
-      <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">On this page</p>
-      <nav className="mt-3 grid gap-1" aria-label="Table of contents">
-        {items.map((i) => {
-          const active = i.id === activeId;
-          return (
-            <Link
-              key={i.id}
-              href={`#${i.id}`}
-              className={cn(
-                "rounded-lg px-2 py-2 text-sm transition-colors",
-                i.level === 3 && "pl-5 text-[13px]",
-                active
-                  ? "bg-[var(--card)] text-[var(--foreground)]"
-                  : "text-[var(--muted)] hover:text-[var(--foreground)]",
-              )}
-            >
-              {i.title}
-            </Link>
-          );
-        })}
+    <aside>
+      <nav className="toc" aria-label="On this page">
+        {items.map((i) => (
+          <a key={i.id} href={`#${i.id}`} aria-current={i.id === activeId ? "true" : undefined}>
+            {i.title}
+          </a>
+        ))}
       </nav>
     </aside>
   );

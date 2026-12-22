@@ -1,7 +1,7 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Band, Checks, Closing, Rows } from "@/components/kit";
 import { PageShell } from "@/components/PageShell";
-import { Card } from "@/components/ui/Card";
 
 type VsPage = {
   slug: string;
@@ -52,99 +52,64 @@ const VS_PAGES: VsPage[] = [
   },
 ];
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
-  const page = VS_PAGES.find((p) => p.slug === params.slug);
-  if (!page) return { title: "Comparison" };
-  return {
-    title: page.title,
-    description: page.description,
-  };
+type Props = { params: Promise<{ slug: string }> };
+
+export const generateStaticParams = () => VS_PAGES.map((p) => ({ slug: p.slug }));
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const page = VS_PAGES.find((p) => p.slug === slug);
+  return page ? { title: page.title, description: page.description } : {};
 }
 
-export default function VsPage({ params }: { params: { slug: string } }) {
-  const page = VS_PAGES.find((p) => p.slug === params.slug);
+export default async function VsPage({ params }: Props) {
+  const { slug } = await params;
+  const page = VS_PAGES.find((p) => p.slug === slug);
   if (!page) return notFound();
 
   const [a, b] = page.title.split(" vs ");
+  const others = VS_PAGES.filter((p) => p.slug !== slug);
 
   return (
     <PageShell
       title={page.title}
       subtitle={page.description}
-      crumbs={[
-        { label: "Home", href: "/" },
-        { label: "Comparisons", href: "/vs/langchain-vs-llamaindex" },
-        { label: page.title },
-      ]}
+      crumbs={[{ label: "Home", href: "/" }, { label: "Resources", href: "/resources" }, { label: "Comparison" }]}
+      form="text:VS"
     >
-      <div className="grid gap-6">
-        <Card variant="glass" className="p-8">
-          <p className="text-sm font-semibold tracking-tight">Summary</p>
-          <p className="mt-3 text-sm text-[var(--muted)] leading-7">{page.summary}</p>
-        </Card>
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card variant="outline" className="p-8">
-            <p className="text-sm font-semibold tracking-tight">{a || "Option A"}</p>
-            <ul className="mt-4 grid gap-2 text-sm text-[var(--muted)]">
-              {page.prosA.map((x) => (
-                <li key={x} className="flex gap-2">
-                  <span className="mt-[2px] inline-flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border)]">
-                    ✓
-                  </span>
-                  <span>{x}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-
-          <Card variant="outline" className="p-8">
-            <p className="text-sm font-semibold tracking-tight">{b || "Option B"}</p>
-            <ul className="mt-4 grid gap-2 text-sm text-[var(--muted)]">
-              {page.prosB.map((x) => (
-                <li key={x} className="flex gap-2">
-                  <span className="mt-[2px] inline-flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border)]">
-                    ✓
-                  </span>
-                  <span>{x}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </div>
-
-        <Card variant="gradient" glow className="p-8">
-          <p className="text-sm font-semibold tracking-tight text-white">Verdict</p>
-          <p className="mt-3 text-sm text-white/80 leading-7">{page.verdict}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/book"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-black"
-            >
-              Book strategy call
-            </Link>
-            <Link
-              href="/work-with-me"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-semibold text-white"
-            >
-              Work with me
-            </Link>
-          </div>
-        </Card>
-
-        {page.links?.length ? (
-          <Card variant="glass" className="p-8">
-            <p className="text-sm font-semibold tracking-tight">Related</p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              {page.links.map((l) => (
-                <Link key={l.href} href={l.href} className="inline-flex text-sm font-semibold text-[var(--accent)]">
-                  {l.label} →
-                </Link>
-              ))}
+      <Band title="What each does well" lead={page.summary} layout="stack">
+        <div className="grid2">
+          {[
+            { name: a, pros: page.prosA },
+            { name: b, pros: page.prosB },
+          ].map((x) => (
+            <div key={x.name} className="panel">
+              <h3 className="d3" style={{ marginBottom: 22 }}>
+                {x.name}
+              </h3>
+              <Checks items={x.pros} />
             </div>
-          </Card>
-        ) : null}
-      </div>
+          ))}
+        </div>
+      </Band>
+      <Band title="The verdict" alt>
+        <p className="d3" style={{ lineHeight: 1.45 }}>
+          {page.verdict}
+        </p>
+      </Band>
+      <Band title="Keep reading">
+        <Rows
+          items={[
+            ...others.map((o) => ({ title: o.title, body: o.description, href: `/vs/${o.slug}` })),
+            ...(page.links ?? []).map((l) => ({ title: l.label, href: l.href })),
+          ]}
+        />
+      </Band>
+      <Closing
+        title="Still deciding?"
+        body="Bring your constraints to a call and we’ll choose the one your team can operate confidently."
+        actions={[{ label: "Book a strategy call", href: "/book" }, { label: "Work with me", href: "/work-with-me" }]}
+      />
     </PageShell>
   );
 }

@@ -1,188 +1,87 @@
-import { PageShell } from "@/components/PageShell";
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Card } from "@/components/ui/Card";
-import { projects } from "@/lib/projects";
+import { PageShell } from "@/components/PageShell";
+import { Band, Closing, Facts, Rows, Tags } from "@/components/kit";
+import { ProjectTile } from "@/components/projects/ProjectTile";
+import { getProjectBySlug, projects } from "@/lib/projects";
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
-  const project = projects.find((p) => p.slug === params.slug);
-  if (project) {
-    return {
-      title: project.title,
-      description: project.description,
-    };
-  }
+type Props = { params: Promise<{ slug: string }> };
 
-  return {
-    title: `Project — ${params.slug}`,
-  };
+export const generateStaticParams = () => projects.map((p) => ({ slug: p.slug }));
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const project = getProjectBySlug((await params).slug);
+  return project ? { title: project.title, description: project.description } : {};
 }
 
-export default async function ProjectCaseStudyPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-
-  const project = projects.find((p) => p.slug === slug);
+export default async function ProjectCaseStudyPage({ params }: Props) {
+  const project = getProjectBySlug((await params).slug);
   if (!project) return notFound();
 
   const related = projects
     .filter((p) => p.slug !== project.slug)
-    .map((p) => {
-      const tagSet = new Set(project.tech);
-      const overlap = p.tech.filter((t) => tagSet.has(t)).length;
-      const score = (p.category === project.category ? 3 : 0) + overlap;
-      return { project: p, score };
-    })
-    .sort((a, b) => (a.score === b.score ? (a.project.year < b.project.year ? 1 : -1) : b.score - a.score))
-    .slice(0, 3)
-    .map((x) => x.project);
+    .map((p) => ({
+      p,
+      score: (p.category === project.category ? 3 : 0) + p.tech.filter((t) => project.tech.includes(t)).length,
+    }))
+    .sort((a, b) => b.score - a.score || (a.p.year < b.p.year ? 1 : -1))
+    .slice(0, 2)
+    .map((x) => x.p);
 
   return (
     <PageShell
       title={project.title}
       subtitle={project.description}
-      crumbs={[
-        { label: "Home", href: "/" },
-        { label: "Projects", href: "/projects" },
-        { label: project.title },
-      ]}
+      crumbs={[{ label: "Home", href: "/" }, { label: "Projects", href: "/projects" }, { label: project.title }]}
+      form={project.form}
+      meta={[project.status, project.category]}
     >
-      <div className="grid gap-6">
-        <Card variant="glass" className="p-7">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[var(--border)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">
-              {project.category}
-            </span>
-            <span className="text-xs text-[var(--muted)]">{project.year}</span>
-            <span className="text-xs text-[var(--muted)]">·</span>
-            <span className="text-xs text-[var(--muted)]">{project.status}</span>
-          </div>
-          <p className="mt-4 text-lg font-semibold tracking-tight">{project.tagline}</p>
-
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Card variant="outline" className="p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Role</p>
-              <p className="mt-2 text-sm font-semibold">{project.role}</p>
-            </Card>
-            <Card variant="outline" className="p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Duration</p>
-              <p className="mt-2 text-sm font-semibold">{project.duration}</p>
-            </Card>
-            <Card variant="outline" className="p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Year</p>
-              <p className="mt-2 text-sm font-semibold">{project.year}</p>
-            </Card>
-            <Card variant="outline" className="p-5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Status</p>
-              <p className="mt-2 text-sm font-semibold">{project.status}</p>
-            </Card>
-          </div>
-        </Card>
-
-        <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:items-start">
-          <Card variant="glass" className="p-7">
-            <p className="text-sm font-semibold tracking-tight">Overview</p>
-            <p className="mt-3 text-sm text-[var(--muted)] leading-7">{project.description}</p>
-
-            <p className="mt-6 text-sm font-semibold tracking-tight">Key highlights</p>
-            <div className="mt-3 grid gap-3">
-              {project.highlights.map((h) => (
-                <Card key={h.title} variant="outline" className="p-5">
-                  <p className="text-sm font-semibold tracking-tight">{h.title}</p>
-                  <p className="mt-2 text-sm text-[var(--muted)] leading-7">{h.description}</p>
-                </Card>
-              ))}
-            </div>
-          </Card>
-
-          <div className="grid gap-6">
-            <Card variant="glass" className="p-7">
-              <p className="text-sm font-semibold tracking-tight">Tech stack</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {project.tech.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-full border border-[var(--border)] px-3 py-1 text-xs font-semibold text-[var(--muted)]"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </Card>
-
-            {project.metrics?.length ? (
-              <Card variant="glass" className="p-7">
-                <p className="text-sm font-semibold tracking-tight">Results & metrics</p>
-                <div className="mt-4 grid gap-3">
-                  {project.metrics.map((m) => (
-                    <div
-                      key={m.label}
-                      className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 py-3"
-                    >
-                      <p className="text-sm text-[var(--muted)]">{m.label}</p>
-                      <p className="text-sm font-semibold">{m.value}</p>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-            ) : null}
-          </div>
-        </div>
-
-        <Card variant="glass" className="p-7">
-          <p className="text-sm font-semibold tracking-tight">Challenges & solutions</p>
-          <div className="mt-4 grid gap-3">
-            {project.challenges.map((c, idx) => (
-              <Card key={`${c.problem}-${idx}`} variant="outline" className="p-5">
-                <p className="text-sm font-semibold">The problem</p>
-                <p className="mt-2 text-sm text-[var(--muted)] leading-7">{c.problem}</p>
-                <p className="mt-4 text-sm font-semibold">The solution</p>
-                <p className="mt-2 text-sm text-[var(--muted)] leading-7">{c.solution}</p>
-              </Card>
-            ))}
-          </div>
-        </Card>
-
-        <Card variant="outline" className="p-7">
-          <p className="text-sm font-semibold tracking-tight">Next steps</p>
-          <p className="mt-2 text-sm text-[var(--muted)] leading-7">
-            Add architecture diagram, image gallery, and before/after comparisons. Then wire in live demo and GitHub links.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/contact" className="inline-flex text-sm font-semibold text-[var(--accent)]">
-              Let’s build something similar →
-            </Link>
-            <Link href="/projects" className="inline-flex text-sm font-semibold hover:underline">
-              Back to projects
-            </Link>
-          </div>
-        </Card>
-
-        {related.length ? (
-          <div>
-            <p className="text-sm font-semibold tracking-tight">Related projects</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((r) => (
-                <Link key={r.slug} href={`/projects/${r.slug}`} className="block">
-                  <Card variant="outline" className="h-full p-5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-[var(--border)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">
-                        {r.category}
-                      </span>
-                      <span className="text-xs text-[var(--muted)]">{r.year}</span>
-                    </div>
-                    <p className="mt-3 text-sm font-semibold tracking-tight">{r.title}</p>
-                    <p className="mt-2 text-sm text-[var(--muted)] leading-7">{r.tagline}</p>
-                  </Card>
-                </Link>
-              ))}
-            </div>
+      <Band title={project.tagline} alt layout="stack">
+        <Facts
+          text
+          items={[
+            { label: "Role", value: project.role },
+            { label: "Timeline", value: project.duration },
+            { label: "Status", value: project.status },
+          ]}
+        />
+        {project.metrics?.length ? (
+          <div style={{ marginTop: 56 }}>
+            <Facts items={project.metrics} />
           </div>
         ) : null}
-      </div>
+      </Band>
+
+      <Band title="What it does">
+        <Rows items={project.highlights.map((h) => ({ title: h.title, body: h.description }))} />
+        <h3 className="d3" style={{ margin: "44px 0 14px" }}>
+          Built with
+        </h3>
+        <Tags items={project.tech} />
+      </Band>
+
+      <Band title={project.challenges.length > 1 ? "What was hard" : "The hard part"} alt>
+        <Rows items={project.challenges.map((c) => ({ title: c.problem, body: c.solution }))} />
+      </Band>
+
+      <section className="solid band">
+        <div className="wrap">
+          <h2 className="d2" style={{ marginBottom: 36 }}>
+            More projects
+          </h2>
+          <div className="tiles">
+            {related.map((r) => (
+              <ProjectTile key={r.slug} project={r} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <Closing
+        title="Want something like this?"
+        body="Tell me what you’re building and where it hurts. I’ll come back with a plan."
+        actions={[{ label: "Start a conversation", href: "/contact" }, { label: "All projects", href: "/projects" }]}
+      />
     </PageShell>
   );
 }

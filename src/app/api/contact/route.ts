@@ -1,6 +1,16 @@
 import { NextResponse } from "next/server";
 import { sendMail, smtpConfigured } from "@/lib/mailer";
 
+function parseRecipients(value: string) {
+  return value
+    .split(",")
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0)
+    .map((item) => item.replace(/^['"<\[]+|[\]>'"]+$/g, "").trim())
+    .filter((item) => item.length > 0)
+    .filter((item) => item.includes("@"));
+}
+
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as
     | { name?: unknown; email?: unknown; message?: unknown }
@@ -18,8 +28,16 @@ export async function POST(req: Request) {
   }
 
   const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.CONTACT_TO_EMAIL || "sathveek12345@gmail.com";
-  const from = process.env.CONTACT_FROM_EMAIL || "Portfolio <onboarding@resend.dev>";
+  const toEnv = (process.env.CONTACT_TO_EMAIL || "").trim();
+  const toList = toEnv ? parseRecipients(toEnv) : [];
+  const fallbackTo = "sathveek12345@gmail.com";
+  const toRecipients = toList.length ? toList : [fallbackTo];
+  const to = toRecipients.join(", ");
+
+  const from = (
+    (process.env.CONTACT_FROM_EMAIL || "").trim() ||
+    "Portfolio <onboarding@resend.dev>"
+  ).trim();
 
   const subject = `New portfolio message from ${name}`;
   const text = [`Name: ${name}`, `Email: ${email}`, "", message].join("\n");
@@ -56,7 +74,7 @@ export async function POST(req: Request) {
     },
     body: JSON.stringify({
       from,
-      to: [to],
+      to: toRecipients,
       subject,
       text,
       reply_to: email,

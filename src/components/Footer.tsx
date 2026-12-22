@@ -1,61 +1,64 @@
 import Link from "next/link";
+import { navGroups, primaryNav, social } from "@/lib/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--border)] py-10">
-      <div className="container-page">
-        <div className="grid gap-8 md:grid-cols-3">
+    <footer className="foot">
+      <div className="wrap">
+        <div className="foot-grid">
           <div>
-            <p className="text-sm font-semibold tracking-tight">Sathveek</p>
-            <p className="mt-3 text-sm text-[var(--muted)]">
-              © {new Date().getFullYear()} Sathveek Nalla. All rights reserved.
+            <p className="d3">Sathveek Nalla</p>
+            <p className="muted" style={{ marginTop: 10, maxWidth: "24em" }}>
+              AI products, trading systems and games. Based in Rajam, Andhra Pradesh, India.
             </p>
-            <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-[var(--shadow-sm)]">
-              <p className="text-xs font-semibold tracking-tight text-[var(--muted)]">Built With</p>
-              <p className="mt-2 text-sm text-[var(--muted)] leading-6">
-                Next.js • React • TypeScript • Tailwind • Framer Motion • Structured SEO • AI Integrations
-              </p>
-            </div>
-          </div>
-
-          <div className="text-sm">
-            <p className="font-semibold">Quick Links</p>
-            <div className="mt-3 grid gap-2 text-[var(--muted)]">
-              <Link href="/" className="hover:text-[var(--foreground)]">
-                Home
-              </Link>
-              <Link href="/journey" className="hover:text-[var(--foreground)]">
-                Journey
-              </Link>
-              <Link href="/projects" className="hover:text-[var(--foreground)]">
-                Projects
-              </Link>
-              <Link href="/services" className="hover:text-[var(--foreground)]">
-                Services
-              </Link>
-              <Link href="/about" className="hover:text-[var(--foreground)]">
-                About
-              </Link>
-              <Link href="/contact" className="hover:text-[var(--foreground)]">
-                Contact
-              </Link>
-            </div>
-          </div>
-
-          <div className="text-sm">
-            <p className="font-semibold">Social</p>
-            <div className="mt-3 grid gap-2 text-[var(--muted)]">
-              <a href="https://www.linkedin.com" target="_blank" rel="noreferrer" className="hover:text-[var(--foreground)]">
-                LinkedIn
-              </a>
-              <a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-[var(--foreground)]">
-                GitHub
-              </a>
-              <a href="https://x.com" target="_blank" rel="noreferrer" className="hover:text-[var(--foreground)]">
-                X / Twitter
+            <div style={{ marginTop: 14 }}>
+              <a href="/resume.pdf" download="Sathveek_Nalla_Resume.pdf" className="link">
+                Download résumé
               </a>
             </div>
           </div>
+          <nav aria-labelledby="foot-site">
+            <h2 id="foot-site">Site</h2>
+            <ul>
+              {primaryNav.map((i) => (
+                <li key={i.href}>
+                  <Link href={i.href}>{i.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-labelledby="foot-work">
+            <h2 id="foot-work">{navGroups[0].title}</h2>
+            <ul>
+              {navGroups[0].items.map((i) => (
+                <li key={i.href}>
+                  <Link href={i.href}>{i.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-labelledby="foot-social">
+            <h2 id="foot-social">Elsewhere</h2>
+            <ul>
+              <li>
+                <a href={social.linkedin} target="_blank" rel="noreferrer">
+                  LinkedIn
+                </a>
+              </li>
+              <li>
+                <a href={social.github} target="_blank" rel="noreferrer">
+                  GitHub
+                </a>
+              </li>
+              <li>
+                <Link href="/about">About</Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <div className="foot-end">
+          <p>© {new Date().getFullYear()} Sathveek Nalla</p>
+          <p>Built with Next.js, TypeScript and Three.js</p>
         </div>
       </div>
     </footer>

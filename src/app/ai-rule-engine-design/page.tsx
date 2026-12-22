@@ -1,6 +1,4 @@
-import Link from "next/link";
-import { PageShell } from "@/components/PageShell";
-import { Card } from "@/components/ui/Card";
+import { TopicPage, type Topic } from "@/components/TopicPage";
 
 export const metadata = {
   title: "AI Rule Engine Design",
@@ -27,116 +25,63 @@ const faqs = [
   },
 ];
 
+const topic: Topic = {
+  title: "AI Rule Engine Design",
+  subtitle: "Build deterministic decision systems with clear policies, predictable behavior, and audit-ready traces.",
+  form: "graph",
+  intro: {
+    title: "Deterministic decisions. Observable outcomes.",
+    body: "I architect rule engines that stay reliable under change: strict inputs/outputs, precedence, regression testing, and decision traces for debuggability.",
+    actions: [
+      {
+        label: "Related case study",
+        href: "/projects/ai-rule-engine-design"
+      },
+      {
+        label: "Book strategy call",
+        href: "/book"
+      }
+    ]
+  },
+  first: {
+    title: "What a production rule engine includes",
+    items: [
+      "Rule schemas with strict validation",
+      "Deterministic evaluation order + precedence",
+      "Decision traces (explainability)",
+      "Test harness + regression scenarios",
+      "Versioning + safe rollout",
+      "Metrics + monitoring hooks"
+    ]
+  },
+  second: {
+    title: "Common failure modes (and fixes)",
+    items: [
+      "Rule conflicts: explicit precedence + linting",
+      "Hidden assumptions: structured inputs + contracts",
+      "Hard-to-debug outcomes: decision traces",
+      "Silent drift: tests + monitoring + version pinning",
+      "Unsafe updates: staged rollouts + change reviews"
+    ],
+    bad: true
+  },
+  closing: {
+    title: "Need a decision engine?",
+    body: "If your product has policies, risk rules, or complex conditional flows, a rule engine can become a strategic moat — predictable and evolvable.",
+    actions: [
+      {
+        label: "Work with me",
+        href: "/work-with-me"
+      },
+      {
+        label: "Ask a question",
+        href: "/contact"
+      }
+    ]
+  },
+  faqs,
+};
+
 export default function AIRuleEngineDesignPage() {
-  return (
-    <PageShell
-      title="AI Rule Engine Design"
-      subtitle="Build deterministic decision systems with clear policies, predictable behavior, and audit-ready traces."
-      crumbs={[{ label: "Home", href: "/" }, { label: "AI Rule Engine Design" }]}
-    >
-      <div className="grid gap-6">
-        <Card variant="gradient" glow className="p-8">
-          <p className="text-sm font-semibold tracking-tight text-white">Deterministic decisions. Observable outcomes.</p>
-          <p className="mt-3 max-w-3xl text-sm text-white/80 leading-7">
-            I architect rule engines that stay reliable under change: strict inputs/outputs, precedence,
-            regression testing, and decision traces for debuggability.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/projects/ai-rule-engine-design"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-black"
-            >
-              Related case study
-            </Link>
-            <Link
-              href="/book"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-semibold text-white"
-            >
-              Book strategy call
-            </Link>
-          </div>
-        </Card>
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card variant="glass" className="p-8">
-            <p className="text-sm font-semibold tracking-tight">What a production rule engine includes</p>
-            <div className="mt-4 grid gap-3">
-              {[
-                "Rule schemas with strict validation",
-                "Deterministic evaluation order + precedence",
-                "Decision traces (explainability)",
-                "Test harness + regression scenarios",
-                "Versioning + safe rollout",
-                "Metrics + monitoring hooks",
-              ].map((x) => (
-                <div
-                  key={x}
-                  className="rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm text-[var(--muted)]"
-                >
-                  {x}
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card variant="outline" className="p-8">
-            <p className="text-sm font-semibold tracking-tight">Common failure modes (and fixes)</p>
-            <div className="mt-4 grid gap-3">
-              {[
-                "Rule conflicts → explicit precedence + linting",
-                "Hidden assumptions → structured inputs + contracts",
-                "Hard-to-debug outcomes → decision traces",
-                "Silent drift → tests + monitoring + version pinning",
-                "Unsafe updates → staged rollouts + change reviews",
-              ].map((x) => (
-                <div
-                  key={x}
-                  className="rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm text-[var(--muted)]"
-                >
-                  {x}
-                </div>
-              ))}
-            </div>
-          </Card>
-        </div>
-
-        <Card variant="outline" className="p-8">
-          <p className="text-sm font-semibold tracking-tight">FAQ</p>
-          <div className="mt-4 grid gap-3">
-            {faqs.map((f) => (
-              <details
-                key={f.q}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5"
-              >
-                <summary className="cursor-pointer text-sm font-semibold">{f.q}</summary>
-                <p className="mt-3 text-sm text-[var(--muted)] leading-7">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </Card>
-
-        <Card variant="gradient" glow className="p-8">
-          <p className="text-sm font-semibold tracking-tight text-white">Need a decision engine?</p>
-          <p className="mt-3 max-w-3xl text-sm text-white/80 leading-7">
-            If your product has policies, risk rules, or complex conditional flows, a rule engine can
-            become a strategic moat — predictable and evolvable.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/work-with-me"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-black"
-            >
-              Work with me
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-semibold text-white"
-            >
-              Ask a question
-            </Link>
-          </div>
-        </Card>
-      </div>
-    </PageShell>
-  );
+  return <TopicPage topic={topic} />;
 }

@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { Band, Checks, Closing, Facts, Faq, Grid, Rows, Steps, Tags } from "@/components/kit";
 import { PageShell } from "@/components/PageShell";
-import { Card } from "@/components/ui/Card";
-import { Stagger, StaggerItem } from "@/components/ui/Stagger";
-import { projects } from "@/lib/projects";
+import { ProjectTile } from "@/components/projects/ProjectTile";
+import { getProjectBySlug } from "@/lib/projects";
+import { skills } from "@/lib/resume";
 
 export const metadata = {
-  title: "Work With Me",
+  title: "Work with me",
+  description: "Engagement models, process and standards for working with Sathveek Nalla, from a short consultation to a full build.",
 };
 
 const engagementModels = [
@@ -74,43 +76,6 @@ const engagementModels = [
   },
 ];
 
-const proofStrip = [
-  { label: "Systems architected", value: "Multi-domain" },
-  { label: "AI + automation focus", value: "Production-ready" },
-  { label: "Performance mindset", value: "Measured" },
-  { label: "Delivery standard", value: "Documented" },
-];
-
-const techStack = [
-  {
-    group: "AI & automation",
-    items: [
-      { label: "Prompt engineering", pct: 98 },
-      { label: "RAG patterns", pct: 88 },
-      { label: "Vector databases", pct: 82 },
-      { label: "Workflow automation", pct: 90 },
-    ],
-  },
-  {
-    group: "Backend",
-    items: [
-      { label: "Node.js", pct: 95 },
-      { label: "Python", pct: 90 },
-      { label: "PostgreSQL", pct: 92 },
-      { label: "Redis", pct: 84 },
-    ],
-  },
-  {
-    group: "Frontend",
-    items: [
-      { label: "React", pct: 98 },
-      { label: "TypeScript", pct: 98 },
-      { label: "Next.js", pct: 95 },
-      { label: "Tailwind", pct: 95 },
-    ],
-  },
-];
-
 const includedStandards = [
   {
     title: "Structured systems thinking",
@@ -169,7 +134,7 @@ const fit = {
   ],
 };
 
-const process = [
+const phases = [
   {
     title: "Discovery",
     bullets: [
@@ -225,335 +190,85 @@ const faq = [
   },
 ];
 
-export default function WorkWithMePage() {
-  const featured = projects.filter((p) => p.featured).slice(0, 1);
-  const caseStudyHighlights = (featured.length ? featured : projects.slice(0, 1)).concat(
-    projects.filter((p) => !p.featured).slice(0, 2),
-  );
+const highlights = ["signal-glow", "campusconnect"].map(getProjectBySlug).filter((p) => p !== undefined);
 
+export default function WorkWithMePage() {
   return (
     <PageShell
-      title="Work With Me"
-      subtitle="I architect intelligent systems that scale — not quick fixes. If you want a long-term technical partner with a systems mindset, start here."
-      crumbs={[{ label: "Home", href: "/" }, { label: "Work With Me" }]}
+      title="Work with me"
+      subtitle="I architect systems that scale, not quick fixes. If you want a long-term technical partner with a systems mindset, start here."
+      crumbs={[{ label: "Home", href: "/" }, { label: "Work with me" }]}
+      form="graph"
+      actions={[{ label: "Book a strategy call", href: "/book" }, { label: "See the projects", href: "/projects" }]}
     >
-      <div className="grid gap-10">
-        <Card variant="gradient" glow className="p-8">
-          <p className="text-sm font-semibold tracking-tight text-white">Let’s architect intelligence together</p>
-          <p className="mt-3 max-w-2xl text-sm text-white/80 leading-7">
-            I design systems that think, adapt, and scale. Not features. Not hacks. Architecture you can
-            build on for years.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/book"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-black"
-            >
-              Book strategy call
-            </Link>
-            <Link
-              href="/projects"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-semibold text-white"
-            >
-              View case studies
-            </Link>
-          </div>
-        </Card>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {proofStrip.map((p) => (
-            <Card key={p.label} variant="glass" className="p-6">
-              <p className="text-xs font-semibold tracking-tight text-[var(--muted)]">{p.label}</p>
-              <p className="mt-2 text-lg font-semibold tracking-tight">{p.value}</p>
-            </Card>
-          ))}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {["Production-grade architecture", "Performance-first design", "Reliable delivery", "Documentation included"].map(
-            (x) => (
-              <Card key={x} variant="glass" className="p-6">
-                <p className="text-sm font-semibold tracking-tight">{x}</p>
-                <p className="mt-2 text-sm text-[var(--muted)] leading-7">
-                  Built for maintainability, resilience, and measurable outcomes.
-                </p>
-              </Card>
-            ),
-          )}
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card variant="glass" className="p-8">
-            <p className="text-sm font-semibold tracking-tight">Who this is for</p>
-            <div className="mt-5 grid gap-4">
-              {fit.good.map((x) => (
-                <div key={x.title} className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
-                  <p className="text-sm font-semibold tracking-tight">{x.title}</p>
-                  <p className="mt-2 text-sm text-[var(--muted)] leading-7">{x.desc}</p>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card variant="outline" className="p-8">
-            <p className="text-sm font-semibold tracking-tight">Not a fit</p>
-            <p className="mt-3 text-sm text-[var(--muted)] leading-7">
-              If you need any of the below, I’m probably not the right partner.
-            </p>
-            <ul className="mt-5 grid gap-2 text-sm text-[var(--muted)]">
-              {fit.bad.map((x) => (
-                <li key={x} className="flex gap-2">
-                  <span className="mt-[2px] inline-flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border)]">
-                    ×
-                  </span>
-                  <span>{x}</span>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </div>
-
-        <div>
-          <div className="text-center">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Engagement models</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-sm text-[var(--muted)] leading-7">
-              Choose the level of depth you need. Every engagement is architecture-led and outcome-focused.
-            </p>
-          </div>
-
-          <Stagger className="mt-10 grid gap-6 md:grid-cols-2">
-            {engagementModels.map((m) => (
-              <StaggerItem key={m.title}>
-                <Card variant="glass" className="p-8">
-                  <p className="text-lg font-semibold tracking-tight">{m.title}</p>
-                  <div className="mt-4 grid gap-2 text-sm text-[var(--muted)]">
-                    <p>
-                      <span className="font-semibold text-[var(--foreground)]">Duration:</span> {m.duration}
-                    </p>
-                    <p>
-                      <span className="font-semibold text-[var(--foreground)]">Deliverable:</span> {m.deliverable}
-                    </p>
-                    <p>
-                      <span className="font-semibold text-[var(--foreground)]">Best for:</span> {m.bestFor}
-                    </p>
-                    <p>
-                      <span className="font-semibold text-[var(--foreground)]">Investment:</span> {m.investment}
-                    </p>
-                  </div>
-
-                  <ul className="mt-5 grid gap-2 text-sm text-[var(--muted)]">
-                    {m.items.map((x) => (
-                      <li key={x} className="flex gap-2">
-                        <span className="mt-[2px] inline-flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border)]">
-                          ✓
-                        </span>
-                        <span>{x}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="mt-6">
-                    <Link
-                      href={m.cta.href}
-                      className="inline-flex h-11 items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(124,58,237,0.25)] transition-transform duration-200 hover:translate-y-[-1px]"
-                    >
-                      {m.cta.label}
-                    </Link>
-                  </div>
-                </Card>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-
-        <div>
-          <div className="text-center">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Tech stack expertise</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-sm text-[var(--muted)] leading-7">
-              A practical, production-focused stack — chosen for reliability, performance, and maintainability.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
-            {techStack.map((g) => (
-              <Card key={g.group} variant="glass" className="p-8">
-                <p className="text-sm font-semibold tracking-tight">{g.group}</p>
-                <div className="mt-5 grid gap-4">
-                  {g.items.map((i) => (
-                    <div key={i.label} className="grid gap-2">
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="text-sm font-semibold tracking-tight">{i.label}</p>
-                        <p className="text-xs font-semibold text-[var(--muted)]">{i.pct}%</p>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full border border-[var(--border)] bg-[var(--card-muted)]">
-                        <div
-                          className="h-full rounded-full bg-[linear-gradient(135deg,var(--accent),var(--accent-2))]"
-                          style={{ width: `${i.pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-6">
-                  <Link href="/uses" className="inline-flex text-sm font-semibold text-[var(--accent)]">
-                    View complete stack →
+      <Band title="Four ways to work together" lead="Choose the depth you need. Every engagement is architecture-led and outcome-focused." layout="stack">
+        <ul className="rows">
+          {engagementModels.map((m) => (
+            <li key={m.title}>
+              <div className="split" style={{ padding: "44px 0" }}>
+                <div>
+                  <h3 className="d3">{m.title}</h3>
+                  <p className="muted" style={{ marginTop: 10 }}>
+                    {m.bestFor}.
+                  </p>
+                  <Link href={m.cta.href} className="btn sm" style={{ marginTop: 24 }}>
+                    {m.cta.label}
                   </Link>
                 </div>
-              </Card>
-            ))}
-          </div>
+                <div style={{ display: "grid", gap: 32 }}>
+                  <Facts
+                    text
+                    items={[
+                      { label: "Duration", value: m.duration },
+                      { label: "You get", value: m.deliverable },
+                      { label: "Investment", value: m.investment },
+                    ]}
+                  />
+                  <Checks items={m.items} two />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Band>
+
+      <Band title="Who this is for" alt>
+        <Rows items={fit.good.map((x) => ({ title: x.title, body: x.desc }))} />
+        <h3 className="d3" style={{ margin: "56px 0 20px" }}>
+          I’m probably not the right partner for
+        </h3>
+        <Checks items={fit.bad} no two />
+      </Band>
+
+      <Band title="The process" lead="Transparent milestones with clear deliverables.">
+        <Steps items={phases.map((p) => ({ title: p.title, body: <Checks items={p.bullets} two /> }))} />
+      </Band>
+
+      <Band title="Recent work" alt layout="stack">
+        <div className="tiles">
+          {highlights.map((p) => (
+            <ProjectTile key={p.slug} project={p} />
+          ))}
         </div>
+      </Band>
 
-        <div>
-          <div className="text-center">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Case study highlights</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-sm text-[var(--muted)] leading-7">
-              Selected systems with clear constraints, trade-offs, and measurable outcomes.
-            </p>
-          </div>
+      <Band title="What every engagement includes" lead="The standards you get by default, regardless of scope." layout="stack">
+        <Grid items={includedStandards.map((s) => ({ title: s.title, body: s.desc }))} />
+      </Band>
 
-          <Stagger className="mt-10 grid gap-6 lg:grid-cols-3">
-            {caseStudyHighlights.slice(0, 3).map((p) => (
-              <StaggerItem key={p.slug}>
-                <Card variant="outline" className="p-8">
-                  <p className="text-xs font-semibold tracking-tight text-[var(--muted)]">
-                    {p.category} • {p.year}
-                  </p>
-                  <p className="mt-3 text-lg font-semibold tracking-tight">{p.title}</p>
-                  <p className="mt-2 text-sm text-[var(--muted)] leading-7">{p.tagline}</p>
+      <Band title="The stack I work in" alt actions={[{ label: "See the full setup", href: "/uses" }]}>
+        <Rows items={skills.map((g) => ({ title: g.group, body: <Tags items={g.items} /> }))} />
+      </Band>
 
-                  {p.metrics?.length ? (
-                    <div className="mt-5 grid gap-2">
-                      {p.metrics.slice(0, 3).map((m) => (
-                        <div key={m.label} className="flex items-center justify-between gap-4 text-sm">
-                          <span className="text-[var(--muted)]">{m.label}</span>
-                          <span className="font-semibold">{m.value}</span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : null}
+      <Band title="Common questions">
+        <Faq items={faq} />
+      </Band>
 
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {p.tech.slice(0, 4).map((t) => (
-                      <span
-                        key={t}
-                        className="rounded-full border border-[var(--border)] bg-[var(--card-muted)] px-3 py-1 text-xs font-semibold text-[var(--muted)]"
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="mt-6">
-                    <Link href={`/projects/${p.slug}`} className="inline-flex text-sm font-semibold text-[var(--accent)]">
-                      Read full case study →
-                    </Link>
-                  </div>
-                </Card>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-
-        <div>
-          <div className="text-center">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">What every engagement includes</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-sm text-[var(--muted)] leading-7">
-              The standards you get by default — regardless of scope.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {includedStandards.map((s) => (
-              <Card key={s.title} variant="outline" className="p-7">
-                <p className="text-sm font-semibold tracking-tight">{s.title}</p>
-                <p className="mt-2 text-sm text-[var(--muted)] leading-7">{s.desc}</p>
-              </Card>
-            ))}
-          </div>
-        </div>
-
-        <Card variant="glass" className="p-8">
-          <p className="text-sm font-semibold tracking-tight">Working principles</p>
-          <p className="mt-3 max-w-3xl text-sm text-[var(--muted)] leading-7">
-            Systems should be intelligent, scalable, measurable, maintainable, and resilient. I optimize for
-            clarity and long-term value — so the system compounds instead of collapsing under complexity.
-          </p>
-        </Card>
-
-        <div>
-          <div className="text-center">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Process</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-sm text-[var(--muted)] leading-7">
-              Transparent milestones with clear deliverables.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {process.map((p) => (
-              <Card key={p.title} variant="glass" className="p-7">
-                <p className="text-sm font-semibold tracking-tight">{p.title}</p>
-                <ul className="mt-4 grid gap-2 text-sm text-[var(--muted)]">
-                  {p.bullets.map((b) => (
-                    <li key={b} className="flex gap-2">
-                      <span className="mt-[2px] inline-flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border)]">
-                        →
-                      </span>
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <div className="text-center">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">FAQ</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-sm text-[var(--muted)] leading-7">
-              Fast answers to the most common questions.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-4">
-            {faq.map((f) => (
-              <details
-                key={f.q}
-                className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-[var(--shadow-sm)]"
-              >
-                <summary className="cursor-pointer text-sm font-semibold">{f.q}</summary>
-                <p className="mt-3 text-sm text-[var(--muted)] leading-7">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-
-        <Card variant="gradient" glow className="p-8">
-          <p className="text-sm font-semibold tracking-tight text-white">Ready to build something intelligent?</p>
-          <p className="mt-3 max-w-2xl text-sm text-white/80 leading-7">
-            Start with a 30-minute strategy call. No pressure — just technical clarity and next steps.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/book"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-black"
-            >
-              Book your strategy call
-            </Link>
-            <Link
-              href="/contact"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-semibold text-white"
-            >
-              Ask a question
-            </Link>
-          </div>
-          <p className="mt-5 text-xs text-white/70">
-            Availability: limited monthly slots. If we’re not aligned after the first week of a paid engagement,
-            I’ll make it right.
-          </p>
-        </Card>
-      </div>
+      <Closing
+        title="Ready to build something intelligent?"
+        body="Start with a 30-minute strategy call. No pressure, just technical clarity and next steps. I take on a limited number of projects each month."
+        actions={[{ label: "Book your call", href: "/book" }, { label: "Ask a question", href: "/contact" }]}
+      />
     </PageShell>
   );
 }

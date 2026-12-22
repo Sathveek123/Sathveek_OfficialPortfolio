@@ -1,0 +1,86 @@
+import type { Resource } from "@/components/ResourcePage";
+
+export const resourcePages = {
+  "ai-architecture-blueprint": {
+    slug: "ai-architecture-blueprint",
+    title: "AI System Architecture Blueprint",
+    subtitle: "A framework I use to design AI systems that are measurable, reliable and scalable.",
+    form: "stack",
+    note: "For founders, product engineers and teams building AI features that must stay accurate and stable in production.",
+    inside: [
+      "System architecture template",
+      "Component breakdown and responsibilities",
+      "Technology decision matrix",
+      "Security checklist",
+      "Performance and cost optimisation notes",
+      "Deployment and monitoring overview",
+    ],
+    includeCompany: true,
+    intentLabel: "Intended use",
+    intentOptions: ["Production system", "Prototype", "Learning", "Interview prep"],
+    closing: {
+      title: "Prefer to talk?",
+      body: "If you’re building something complex, a strategy call is often the fastest path to clarity.",
+      actions: [{ label: "Book a strategy call", href: "/book" }, { label: "Engagement models", href: "/work-with-me" }],
+    },
+  },
+  "trading-bot-framework": {
+    slug: "trading-bot-framework",
+    title: "Trading Bot Logic Framework",
+    subtitle: "A risk-first framework for strategy modelling, evaluation and backtesting integrity.",
+    form: "candles",
+    note: "Built to reduce strategy “logic drift” between research and production execution.",
+    inside: [
+      "Strategy modelling checklist",
+      "Risk constraints template",
+      "Backtesting sanity checks",
+      "Metrics that catch overfitting",
+      "Execution-model consistency notes",
+    ],
+    intentLabel: "Trading style",
+    intentOptions: ["Intraday", "Swing", "Long-term", "Market making", "Research only"],
+    closing: {
+      title: "Want a systems review?",
+      body: "If you’re running automation in production, I can help you audit risk, reliability and monitoring.",
+      actions: [{ label: "Work with me", href: "/work-with-me" }, { label: "Book a call", href: "/book" }],
+    },
+  },
+  "react-performance": {
+    slug: "react-performance",
+    title: "React Performance Checklist",
+    subtitle: "A practical checklist to make React and Next.js apps fast, stable and measurable.",
+    form: "bars",
+    inside: [
+      "Bundle and route-level performance checks",
+      "Render churn and memoization guidance",
+      "Images, fonts and caching best practices",
+      "Server versus client rendering decision points",
+      "Monitoring and regression prevention",
+    ],
+    closing: {
+      title: "Need help implementing it?",
+      body: "If your product is slow or your metrics are unstable, I can help you prioritise and ship improvements quickly.",
+      actions: [{ label: "React performance service", href: "/react-performance-optimization" }, { label: "Book a call", href: "/book" }],
+    },
+  },
+  "system-design-guide": {
+    slug: "system-design-guide",
+    title: "System Design Interview Guide",
+    subtitle: "A practical guide to answering system design questions with clear trade-offs and structure.",
+    form: "graph",
+    inside: [
+      "A repeatable interview structure",
+      "Scaling and trade-off checklists",
+      "Common pitfalls and how to avoid them",
+      "How to communicate assumptions clearly",
+      "A prep roadmap",
+    ],
+    intentLabel: "Current role",
+    intentOptions: ["Student", "Junior dev", "Mid-level", "Senior", "Staff+", "Founder"],
+    closing: {
+      title: "Want feedback on an answer?",
+      body: "Book a call and we’ll do a structured review: requirements, architecture and trade-offs.",
+      actions: [{ label: "Book a strategy call", href: "/book" }, { label: "Read the blog", href: "/blog" }],
+    },
+  },
+} satisfies Record<string, Resource>;

@@ -1,9 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Rows, Facts } from "@/components/kit";
 import { useEffect, useMemo, useState } from "react";
-import { Card } from "@/components/ui/Card";
 
 type GitHubPayload = {
   ok: boolean;
@@ -21,9 +20,17 @@ type GitHubPayload = {
 
 type Status = "idle" | "loading" | "success" | "error";
 
+const eventNames: Record<string, string> = {
+  PushEvent: "Pushed code",
+  CreateEvent: "Created a branch or repository",
+  PullRequestEvent: "Pull request",
+  IssuesEvent: "Issue",
+  WatchEvent: "Starred",
+  ForkEvent: "Forked",
+};
+
 function formatEvent(e: { type: string; action: string }) {
-  const action = e.action ? ` (${e.action})` : "";
-  return `${e.type}${action}`;
+  return eventNames[e.type] ?? e.type.replace("Event", "");
 }
 
 export function GitHubActivity({ username }: { username?: string }) {
@@ -66,85 +73,34 @@ export function GitHubActivity({ username }: { username?: string }) {
     };
   }, [qs]);
 
+  if (status === "error") {
+    return (
+      <p className="note" role="status">
+        GitHub isn’t responding right now. {error}
+      </p>
+    );
+  }
+  if (status !== "success" || !data) return <p className="muted" role="status">Loading GitHub activity…</p>;
+
   return (
-    <Card variant="glass" className="p-7">
-      <div className="flex items-start justify-between gap-4">
+    <div className="stacked" style={{ display: "grid", gap: 40 }}>
+      <div style={{ display: "flex", gap: 18, alignItems: "center" }}>
+        <Image src={data.user.avatarUrl} alt="" width={64} height={64} style={{ borderRadius: 6 }} />
         <div>
-          <p className="text-sm font-semibold tracking-tight">Open source activity</p>
-          <p className="mt-2 text-sm text-[var(--muted)] leading-7">
-            Public GitHub snapshot (rate-limited by GitHub). Configure username via env or pass `username`.
-          </p>
+          <p className="d3">{data.user.name || data.user.login}</p>
+          <a href={data.user.url} target="_blank" rel="noreferrer" className="link">
+            View GitHub profile
+          </a>
         </div>
       </div>
-
-      {status === "loading" ? (
-        <div className="mt-6 grid gap-3">
-          <div className="h-10 w-full rounded-2xl border border-[var(--border)] bg-[var(--card)]" />
-          <div className="h-10 w-full rounded-2xl border border-[var(--border)] bg-[var(--card)]" />
-          <div className="h-10 w-full rounded-2xl border border-[var(--border)] bg-[var(--card)]" />
-        </div>
-      ) : null}
-
-      {status === "error" ? (
-        <p className="mt-6 text-sm text-red-600" role="status">
-          {error}
-        </p>
-      ) : null}
-
-      {status === "success" && data ? (
-        <div className="mt-6 grid gap-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="relative h-10 w-10 overflow-hidden rounded-full border border-[var(--border)]">
-                <Image src={data.user.avatarUrl} alt="GitHub avatar" fill className="object-cover" sizes="40px" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold tracking-tight">
-                  {data.user.name || data.user.login}
-                </p>
-                <p className="text-xs text-[var(--muted)]">@{data.user.login}</p>
-              </div>
-            </div>
-
-            <Link href={data.user.url} target="_blank" rel="noreferrer" className="text-sm font-semibold text-[var(--accent)]">
-              View profile →
-            </Link>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            {[
-              { label: "Public repos", value: data.user.publicRepos },
-              { label: "Followers", value: data.user.followers },
-              { label: "Following", value: data.user.following },
-            ].map((s) => (
-              <div
-                key={s.label}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 py-3"
-              >
-                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">{s.label}</p>
-                <p className="mt-2 text-2xl font-semibold tracking-tight">{s.value}</p>
-              </div>
-            ))}
-          </div>
-
-          {data.recent?.length ? (
-            <div>
-              <p className="text-sm font-semibold tracking-tight">Recent activity</p>
-              <div className="mt-3 grid gap-2">
-                {data.recent.map((e) => (
-                  <div
-                    key={e.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 py-3"
-                  >
-                    <p className="text-sm font-semibold">{e.repo}</p>
-                    <p className="text-xs text-[var(--muted)]">{formatEvent(e)}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-    </Card>
+      <Facts
+        items={[
+          { label: "Public repositories", value: data.user.publicRepos },
+          { label: "Followers", value: data.user.followers },
+          { label: "Following", value: data.user.following },
+        ]}
+      />
+      {data.recent.length ? <Rows items={data.recent.map((e) => ({ title: e.repo, aside: formatEvent(e) })).filter((e, i, all) => all.findIndex((x) => x.title === e.title) === i)} /> : null}
+    </div>
   );
 }

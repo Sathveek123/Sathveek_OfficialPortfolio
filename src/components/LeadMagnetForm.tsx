@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
@@ -17,6 +18,7 @@ export function LeadMagnetForm({
   intentOptions?: string[];
   onSuccessRedirect: string;
 }) {
+  const router = useRouter();
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState<string>("");
 
@@ -24,7 +26,7 @@ export function LeadMagnetForm({
 
   return (
     <form
-      className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-[var(--shadow-sm)]"
+      className="panel form"
       onSubmit={async (e) => {
         e.preventDefault();
         if (disabled) return;
@@ -54,37 +56,33 @@ export function LeadMagnetForm({
           }
 
           setStatus("success");
-          window.location.assign(onSuccessRedirect);
+          router.push(onSuccessRedirect);
         } catch (err) {
           setStatus("error");
           setMessage(err instanceof Error ? err.message : "Something went wrong.");
         }
       }}
     >
-      <div className="space-y-1">
-        <p className="text-sm font-semibold tracking-tight">Get instant access</p>
-        <p className="text-sm text-[var(--muted)] leading-7">
-          Enter your email and I’ll send you the resource. No spam.
-        </p>
+      <div>
+        <h2 className="d3">Request the resource</h2>
+        <p className="muted" style={{ marginTop: 8 }}>Leave your email and I’ll send it to you. No spam.</p>
       </div>
-
-      <div className="mt-6 grid gap-4">
-        <div className="grid gap-2">
-          <label className="text-sm font-medium" htmlFor="firstName">
+      <>
+        <div className="field">
+          <label htmlFor="firstName">
             First name (optional)
           </label>
           <input
             id="firstName"
             name="firstName"
             disabled={disabled}
-            className="h-11 rounded-xl border border-[var(--border)] bg-transparent px-3 text-sm outline-none focus:border-[var(--accent)]"
-            placeholder="Your name"
-            autoComplete="given-name"
+            className="input"
+                        autoComplete="given-name"
           />
         </div>
 
-        <div className="grid gap-2">
-          <label className="text-sm font-medium" htmlFor="email">
+        <div className="field">
+          <label htmlFor="email">
             Email
           </label>
           <input
@@ -93,22 +91,22 @@ export function LeadMagnetForm({
             required
             type="email"
             disabled={disabled}
-            className="h-11 rounded-xl border border-[var(--border)] bg-transparent px-3 text-sm outline-none focus:border-[var(--accent)]"
+            className="input"
             placeholder="you@company.com"
             autoComplete="email"
           />
         </div>
 
         {includeCompany ? (
-          <div className="grid gap-2">
-            <label className="text-sm font-medium" htmlFor="company">
+          <div className="field">
+            <label htmlFor="company">
               Company / Project (optional)
             </label>
             <input
               id="company"
               name="company"
               disabled={disabled}
-              className="h-11 rounded-xl border border-[var(--border)] bg-transparent px-3 text-sm outline-none focus:border-[var(--accent)]"
+              className="input"
               placeholder="What are you building?"
               autoComplete="organization"
             />
@@ -116,15 +114,15 @@ export function LeadMagnetForm({
         ) : null}
 
         {intentOptions?.length ? (
-          <div className="grid gap-2">
-            <label className="text-sm font-medium" htmlFor="intent">
+          <div className="field">
+            <label htmlFor="intent">
               {intentLabel || "Intended use"}
             </label>
             <select
               id="intent"
               name="intent"
               disabled={disabled}
-              className="h-11 rounded-xl border border-[var(--border)] bg-transparent px-3 text-sm outline-none focus:border-[var(--accent)]"
+              className="input"
             >
               {intentOptions.map((x) => (
                 <option key={x} value={x}>
@@ -138,17 +136,17 @@ export function LeadMagnetForm({
         <button
           type="submit"
           disabled={disabled}
-          className="inline-flex h-11 items-center justify-center rounded-xl bg-[linear-gradient(135deg,var(--accent),var(--accent-2))] px-4 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(59,130,246,0.18)] transition-transform duration-200 hover:translate-y-[-1px] disabled:opacity-60"
+          className="btn"
         >
-          {status === "submitting" ? "Submitting…" : "Get the resource"}
+          {status === "submitting" ? "Sending…" : "Send it to me"}
         </button>
 
         {status === "error" && message ? (
-          <p className="text-sm text-red-600" role="status">
+          <p className="note bad" role="status">
             {message}
           </p>
         ) : null}
-      </div>
+      </>
     </form>
   );
 }
