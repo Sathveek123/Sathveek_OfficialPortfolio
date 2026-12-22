@@ -142,10 +142,26 @@ export function BlockField() {
       mesh.frustumCulled = false;
       group.add(mesh);
 
+      // The portrait stays a real photograph, standing between the blocks behind and in front of it.
+      const photo = new THREE.TextureLoader().load("/images/portrait-cutout.webp", () => {
+        photoReady = true;
+        dirty = true;
+      });
+      photo.colorSpace = THREE.SRGBColorSpace;
+      photo.generateMipmaps = false;
+      photo.minFilter = THREE.LinearFilter;
+      photo.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      const photoGeo = new THREE.PlaneGeometry(8.4, 8.4);
+      const photoMat = new THREE.MeshBasicMaterial({ map: photo, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+      const figure = new THREE.Mesh(photoGeo, photoMat);
+      figure.visible = false;
+      scene.add(figure);
+
       const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
       let paused = localStorage.getItem(MOTION_KEY) === "1";
       const still = () => paused || reduceQuery.matches;
 
+      let photoReady = false;
       let current = "";
       let request = 0;
       let form: Formation | null = null;
@@ -196,7 +212,9 @@ export function BlockField() {
             // Spare blocks wait as fine dust around the shape.
             const a = r() * Math.PI * 2;
             const rad = 4.6 + r() * 3.4;
-            to.set([Math.cos(a) * rad, (r() - 0.5) * 9, Math.sin(a) * rad], o);
+            // Behind the photograph, never across the face.
+            const z = Math.sin(a) * rad;
+            to.set([Math.cos(a) * rad, (r() - 0.5) * 9, next.photo ? -2.4 - Math.abs(z) : z], o);
             const s = i % 34 === 0 ? 0.05 : 0;
             ts.set([s, s, s], o);
             tc.set(PALETTES[theme].steel, o);
@@ -218,7 +236,7 @@ export function BlockField() {
         w = window.innerWidth;
         // Largest viewport height, so mobile URL bars don't rescale the scene.
         h = el.clientHeight;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, w < 700 ? 1.5 : 1.75));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
@@ -301,11 +319,11 @@ export function BlockField() {
         const wide = w / h > 0.95;
         const halfW = Math.tan((35 * Math.PI) / 360) * 17 * (w / h);
         const mid = side === "hero";
-        const squat = w / h > 0.49 || w < 350; // short phones: leave room for the copy
+        const squat = w < 620 && (w / h > 0.49 || w < 350); // short phones: leave room for the copy
         const low = side === "low-left";
         const scale = wide ? (low ? 0.62 : 1) * Math.min(1, halfW / (mid ? 8.6 : 9.4)) : mid ? Math.min(squat ? 0.4 : 0.54, halfW / 4.3) : Math.min(0.66, halfW / 4.7);
         const tx = wide ? (side === "center" ? 0 : (side === "left" || low ? -1 : 1) * halfW * (mid ? 0.55 : 0.48)) : 0;
-        const ty = wide ? (low ? -2.5 : -0.35) : mid ? (squat ? 0.95 : 0.5) : -2.55;
+        const ty = wide ? (low ? -2.5 : -0.35) : mid ? (squat ? 0.95 : 0.68) : -2.55;
         group.position.x += (tx - group.position.x) * k;
         group.position.y += (ty - group.position.y) * k;
         group.scale.setScalar(group.scale.x + (scale - group.scale.x) * k);
@@ -341,6 +359,13 @@ export function BlockField() {
             p.y += (hit.y - p.y) * (1 - Math.exp(-dt * 9));
           }
         }
+        const show = form.photo && photoReady && !burst && (calm || uniforms.uT.value > 0.4) ? 1 : 0;
+        photoMat.opacity += (show - photoMat.opacity) * (calm ? 1 : 1 - Math.exp(-dt * (show ? 4 : 9)));
+        figure.visible = photoMat.opacity > 0.01;
+        figure.position.copy(group.position);
+        figure.scale.copy(group.scale);
+        figure.rotation.set(group.rotation.x * 0.5, (group.rotation.y - form.tilt[1] * flip) * 0.6, 0);
+
         uniforms.uAmbient.value = themeRef.current === "light" ? 0.56 : 0.5;
         renderer.render(scene, camera);
         if (el.dataset.ready !== "1") el.dataset.ready = "1";
@@ -354,6 +379,9 @@ export function BlockField() {
         window.removeEventListener("pointermove", onMove);
         document.removeEventListener("click", onClick, true);
         window.removeEventListener(MOTION_EVENT, onToggle);
+        photo.dispose();
+        photoGeo.dispose();
+        photoMat.dispose();
         geo.dispose();
         box.dispose();
         mat.dispose();

@@ -13,7 +13,7 @@ npm run lint
 
 ## The idea
 
-One set of about 3,800 3D blocks lives behind the whole site. It builds a portrait on the home page, then rebuilds itself as candlesticks, a campus, a drone, a network and so on. Following a link shakes the blocks loose and the next page reassembles them.
+One set of about 3,800 3D blocks lives behind the whole site. It frames a portrait photo on the home page, then rebuilds itself as candlesticks, a campus, a drone, a network and so on. Following a link shakes the blocks loose and the next page reassembles them.
 
 - `src/components/blocks/formations.ts`: every shape, as plain block lists. Add a shape here.
 - `src/components/blocks/BlockField.tsx`: the single WebGL canvas, mounted in `layout.tsx`.
@@ -34,7 +34,7 @@ One set of about 3,800 3D blocks lives behind the whole site. It builds a portra
 | Colours, type, spacing | tokens at the top of `src/app/globals.css` |
 | Page building blocks (bands, rows, steps, FAQ, closing) | `src/components/kit.tsx` |
 
-Project card art in `public/images/forms` is a still of each 3D shape. `public/images/portrait-blocks.png` is the 76 x 76 colour map for the block portrait.
+Project card art in `public/images/forms` is a still of each 3D shape. `public/images/portrait-cutout.webp` is the hero photo with its background removed; replace it to change the portrait.
 
 ## Environment
 

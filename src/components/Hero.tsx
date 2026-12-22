@@ -18,7 +18,7 @@ export function Hero() {
       </h1>
       {/* Shown only when WebGL is unavailable. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="hero-fallback" src="/images/portrait-blocks.png" alt="" />
+      <img className="hero-fallback" src="/images/portrait-cutout.webp" alt="" loading="lazy" />
       <div className="hero-body">
         <div className="wrap">
           <div className="copy">

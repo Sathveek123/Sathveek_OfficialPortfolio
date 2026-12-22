@@ -127,7 +127,7 @@ main { overflow-x: clip; }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; min-height: 100svh; }
-.hero-name { position: absolute; z-index: 0; inset: calc(var(--nav-h) + 2.5vh) 0 auto; font-stretch: 125%; font-weight: 900; letter-spacing: -0.055em; line-height: 0.84; font-size: min(12vw, 27vh); white-space: nowrap; }
+.hero-name { position: absolute; z-index: 0; inset: calc(var(--nav-h) + 2.5vh) 0 auto; font-stretch: 125%; font-weight: 900; letter-spacing: -0.055em; line-height: 0.84; font-size: min(10.9vw, 25vh, 172px); white-space: nowrap; }
 .hero-name .wrap { padding-left: calc(var(--gutter) - 0.05em); }
 .hero-name span { display: block; }
 .hero-name b { display: inline-block; font-weight: inherit; animation: letter-in 0.9s var(--ease) backwards; animation-delay: calc(var(--i) * 38ms); transform-origin: 50% 100%; }
@@ -136,7 +136,7 @@ main { overflow-x: clip; }
 .hero-body .copy { max-width: 33rem; pointer-events: auto; }
 .hero-role { font-size: clamp(1.3rem, 2vw, 1.75rem); line-height: 1.2; font-weight: 750; font-stretch: 112%; letter-spacing: -0.02em; margin-bottom: 14px; text-wrap: balance; }
 .hero-fallback { display: none; }
-.no-gl .hero-fallback { display: block; position: absolute; right: var(--gutter); bottom: 0; width: min(44vw, 70vh); image-rendering: pixelated; z-index: 1; }
+.no-gl .hero-fallback { display: block; position: absolute; right: var(--gutter); bottom: 0; width: min(44vw, 70vh); z-index: 1; }
 
 /* ---------- Inner page header ---------- */
 .page-head { position: relative; z-index: 2; min-height: 88svh; display: flex; align-items: center; padding-block: calc(var(--nav-h) + 40px) 64px; pointer-events: none; }

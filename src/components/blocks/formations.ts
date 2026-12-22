@@ -6,7 +6,7 @@
 export type Rgb = [number, number, number];
 export type Block = { p: Rgb; s: Rgb; c: Rgb };
 export type Palette = { steel: Rgb; pale: Rgb; deep: Rgb; crimson: Rgb; marigold: Rgb };
-export type Formation = { blocks: Block[]; tilt: [number, number]; spin: number; sway?: number; wave?: number };
+export type Formation = { blocks: Block[]; tilt: [number, number]; spin: number; sway?: number; wave?: number; photo?: boolean };
 
 export const FORM_NAMES = [
   "portrait", "candles", "campus", "drone", "ship", "graph", "stack", "stairs", "wave", "bars",
@@ -30,49 +30,39 @@ const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
 ];
 const cube = (p: Rgb, s: number, c: Rgb): Block => ({ p, s: [s, s, s], c });
 
-let portraitPixels: Promise<ImageData> | null = null;
-function loadPortrait() {
-  portraitPixels ??= new Promise<ImageData>((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const cv = document.createElement("canvas");
-      cv.width = img.width;
-      cv.height = img.height;
-      const ctx = cv.getContext("2d", { willReadFrequently: true });
-      if (!ctx) return reject(new Error("2d context unavailable"));
-      ctx.drawImage(img, 0, 0);
-      resolve(ctx.getImageData(0, 0, img.width, img.height));
-    };
-    img.onerror = () => reject(new Error("portrait map failed to load"));
-    img.src = "/images/portrait-blocks.png";
-  });
-  return portraitPixels;
-}
-
-async function portrait(pal: Palette): Promise<Formation> {
-  const { data, width: n } = await loadPortrait();
-  const u = 8.6 / n;
-  const blocks: Block[] = [];
-  for (let y = 0; y < n; y++) {
-    for (let x = 0; x < n; x++) {
-      const i = (y * n + x) * 4;
-      if (data[i + 3] < 128) continue;
-      let c: Rgb = [data[i] / 255, data[i + 1] / 255, data[i + 2] / 255];
-      const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
-      if (c[2] > c[0] + 0.05 && l > 0.25) continue; // leftover studio backdrop
-      if (l < 0.3) c = mix(c, pal.deep, 0.55); // lift the suit off a dark page
-      // Head is a rounded form, torso a shallower one; brightness adds relief.
-      const hx = (x - n * 0.47) / (n * 0.19);
-      const hy = (y - n * 0.26) / (n * 0.25);
-      const head = Math.sqrt(Math.max(0, 1 - hx * hx - hy * hy));
-      const tx = (x - n * 0.5) / (n * 0.52);
-      const torso = y > n * 0.5 ? Math.sqrt(Math.max(0, 1 - tx * tx)) * 0.7 : 0;
-      const z = Math.max(head * 1.5, torso) + l * 0.35;
-      const d = u * 6;
-      blocks.push({ p: [(x - n / 2) * u, (n / 2 - y) * u, z - 0.6], s: [u * 0.985, u * 0.985, d], c });
+/**
+ * The stage for the portrait photograph (drawn by BlockField): a sun of blocks
+ * behind it and a skyline in front that hides the photo's rounded lower edge.
+ */
+function portrait(pal: Palette): Formation {
+  const b: Block[] = [];
+  const r = rng(14);
+  const u = 0.2;
+  const R = 15;
+  for (let x = -R; x <= R; x++)
+    for (let y = -R; y <= R; y++) {
+      const d = Math.hypot(x, y);
+      if (d > R + 0.3) continue;
+      const rim = d > R - 1.4;
+      const h = 0.25 + (Math.sin(d * 1.1) + 1) * 0.16 + r() * 0.12;
+      b.push({ p: [x * u, 0.75 + y * u, -1.7 + h / 2], s: [u, u, h], c: rim ? pal.crimson : pal.marigold });
+    }
+  const c = 0.27;
+  for (let i = -16; i <= 16; i++) {
+    const x = i * c;
+    const edge = Math.abs(x) < 3.75 ? -Math.sqrt(4.15 * 4.15 - x * x) + 0.5 : -2.1 - (Math.abs(x) - 3.75) * 2.2;
+    for (let row = 0; row < 3; row++) {
+      const top = Math.max(edge - row * 0.42 + r() * 0.5, -4.1);
+      const n = Math.max(1, Math.round((top + 4.4) / c));
+      const tone = r();
+      for (let y = 0; y < n; y++) {
+        const cap = y === n - 1;
+        const col = cap ? (tone > 0.82 ? pal.crimson : tone > 0.66 ? pal.marigold : pal.pale) : tone > 0.5 ? pal.steel : pal.deep;
+        b.push(cube([x, -4.4 + (y + 0.5) * c, 0.95 + row * c], c * 0.94, col));
+      }
     }
   }
-  return { blocks, tilt: [0.02, -0.22], spin: 0 };
+  return { blocks: b, tilt: [0.03, -0.16], spin: 0, sway: 0.06, photo: true };
 }
 
 function candles(pal: Palette): Formation {
